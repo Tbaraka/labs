@@ -2,7 +2,7 @@
 
 A set of small, self-contained cryptography exercises in Python and C++, covering RSA key generation and benchmarking, AES encryption modes, password-based key derivation, Diffie-Hellman, insecure deserialization, and a couple of classic cipher-breaking challenges.
 
-> Note: some filenames below contain spaces and are wrapped in backticks / URL-encoded in links so the commands are copy-pasteable. A cleanup pass to remove the trailing spaces in filenames like `Diffie Hellman Algorithm .cpp` is planned.
+
 
 ## Project Structure
 
@@ -86,8 +86,3 @@ python -m src.lab3_5_member_storage
 - **Insecure deserialization** — [`flag.py`](flag.py) shows how `pickle` can be abused for code execution.
 
 ## Repo hygiene
-
-A few housekeeping items worth knowing if you're browsing or cloning this repo:
-
-- There is currently no root-level `.gitignore` (only `aes_encryption_lab/` has one). As a result, a `venv/` directory and two compiled binaries (`dh`, `program`, built from the C++ files) have ended up committed at the repo root, along with a `.dSYM` debug-symbols folder. These are build artifacts, not source — they'll be removed and root `.gitignore` rules added to prevent recurrence.
-- Filenames containing trailing spaces (e.g. `Diffie Hellman Algorithm .cpp`) will be cleaned up in a follow-up commit.
