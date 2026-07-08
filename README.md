@@ -1,17 +1,32 @@
 # Cryptography and Network Security Labs
 
-This repository contains a set of practical cryptography exercises and lab implementations in Python and C++. The work covers RSA key generation and benchmarking, AES encryption modes, password-based key derivation, Diffie-Hellman concepts, and a brute-force exercise on a weak cryptographic design.
+A set of small, self-contained cryptography exercises in Python and C++, covering RSA key generation and benchmarking, AES encryption modes, password-based key derivation, Diffie-Hellman, insecure deserialization, and a couple of classic cipher-breaking challenges.
+
+> Note: some filenames below contain spaces and are wrapped in backticks / URL-encoded in links so the commands are copy-pasteable. A cleanup pass to remove the trailing spaces in filenames like `Diffie Hellman Algorithm .cpp` is planned.
 
 ## Project Structure
 
-- [RSA.py](RSA.py) — A small RSA implementation with key generation, encryption/decryption, multiple-key generation, benchmarking, and SVG plot output.
-- [tests/test_rsa_lab.py](tests/test_rsa_lab.py) — Basic regression tests for RSA round-trip encryption and multiple-key generation.
-- [aes_encryption_lab/](aes_encryption_lab/) — AES-CBC, AES-GCM, file encryption, PBKDF2, and member-storage labs.
-- [key generation algorithm.py](key%20generation%20algorithm.py) — A simple RSA-style prime generation exercise.
-- [EulerTotient2.py](EulerTotient2.py) — Prime generation and Euler totient calculations.
-- [XORencryption_lab.cpp](XORencryption_lab.cpp) — A minimal single-byte XOR cipher example.
-- [cryptographic failure brute force .py](cryptographic%20failure%20brute%20force%20.py) — A brute-force challenge based on a repeating-key XOR cipher.
-- [Diffie Hellman Algorithm .cpp](Diffie%20Hellman%20Algorithm%20.cpp) — A simple Diffie-Hellman implementation.
+### RSA
+- [`RSA.py`](RSA.py) — RSA implementation with key generation, encryption/decryption, multiple-key generation, benchmarking across key sizes, and SVG plot output.
+- [`RSA_lab_report.md`](RSA_lab_report.md) — Write-up of the RSA lab: objective, code, and benchmarking results.
+- [`Key Generation Algorithm .pdf`](<Key Generation Algorithm .pdf>) — Supporting notes on the key generation algorithm.
+- [`key generation algorithm.py`](<key generation algorithm.py>) — Standalone prime-picking exercise (trial-division primality test, pick two distinct primes in a range) — a simplified precursor to the RSA lab.
+- [`EulerTotient2.py`](EulerTotient2.py) — Prime generation and Euler totient calculations.
+- [`tests/test_rsa_lab.py`](tests/test_rsa_lab.py) — Regression tests for RSA round-trip encryption and multiple-key generation.
+
+### AES
+- [`aes_encryption_lab/`](aes_encryption_lab/) — AES-CBC, AES-GCM, file encryption, PBKDF2, and encrypted member-record storage labs (see below).
+- [`EncryptionKeys.py`](EncryptionKeys.py) — Minimal script confirming `pycryptodome` is installed; not a lab on its own, kept as a setup sanity check.
+
+### Diffie-Hellman
+- [`Diffie Hellman Algorithm .cpp`](<Diffie Hellman Algorithm .cpp>) — Diffie-Hellman key exchange implementation.
+
+### Classic ciphers / cipher-breaking
+- [`XORencryption_lab.cpp`](XORencryption_lab.cpp) — Minimal single-byte XOR cipher.
+- [`cryptographic failure brute force .py`](<cryptographic failure brute force .py>) — Brute-forces a repeating-key XOR cipher by recovering an unknown key character, demonstrating why short/predictable keys fail.
+
+### Insecure deserialization
+- [`flag.py`](flag.py) — Demonstrates a Python `pickle` deserialization exploit: a crafted object's `__reduce__` executes arbitrary code (`eval`) on unpickling. Illustrates why `pickle.loads` should never be run on untrusted input, independent of the encryption topics above.
 
 ## Setup
 
@@ -23,15 +38,15 @@ source venv/bin/activate
 pip install pycryptodome python-dotenv pytest matplotlib
 ```
 
-## Running the RSA Lab
+`venv/` is git-ignored and should never be committed — see [Repo hygiene](#repo-hygiene) below.
 
-Run the RSA demonstration script:
+## Running the RSA Lab
 
 ```bash
 python3 RSA.py
 ```
 
-This generates RSA keys, performs a sample encryption/decryption round-trip, creates several key pairs, benchmarks key generation and operations, and saves a chart to [rsa_benchmark.svg](rsa_benchmark.svg).
+This generates RSA keys, performs a sample encryption/decryption round-trip, creates several key pairs, benchmarks key generation and operations across key sizes, and saves a chart to `rsa_benchmark.svg`.
 
 Run the RSA tests:
 
@@ -41,7 +56,7 @@ pytest -q tests/test_rsa_lab.py
 
 ## AES Encryption Lab
 
-The AES labs are organized under [aes_encryption_lab/](aes_encryption_lab/):
+The AES labs are organized under [`aes_encryption_lab/`](aes_encryption_lab/):
 
 - Lab 3.1: AES-CBC with PKCS7 padding
 - Lab 3.2: AES-GCM authenticated encryption
@@ -65,7 +80,14 @@ python -m src.lab3_5_member_storage
 
 ## Other Exercises
 
-- [XORencryption_lab.cpp](XORencryption_lab.cpp) demonstrates a simple XOR cipher.
-- [cryptographic failure brute force .py](cryptographic%20failure%20brute%20force%20.py) solves a repetitive-key XOR challenge.
-- [Diffie Hellman Algorithm .cpp](Diffie%20Hellman%20Algorithm%20.cpp) illustrates a basic Diffie-Hellman key exchange.
+- **XOR cipher** — [`XORencryption_lab.cpp`](XORencryption_lab.cpp) demonstrates single-byte XOR encryption.
+- **XOR brute force** — [`cryptographic failure brute force .py`](<cryptographic failure brute force .py>) recovers a weak repeating-key XOR key by brute-forcing the unknown character.
+- **Diffie-Hellman** — [`Diffie Hellman Algorithm .cpp`](<Diffie Hellman Algorithm .cpp>) illustrates a basic key exchange.
+- **Insecure deserialization** — [`flag.py`](flag.py) shows how `pickle` can be abused for code execution.
 
+## Repo hygiene
+
+A few housekeeping items worth knowing if you're browsing or cloning this repo:
+
+- There is currently no root-level `.gitignore` (only `aes_encryption_lab/` has one). As a result, a `venv/` directory and two compiled binaries (`dh`, `program`, built from the C++ files) have ended up committed at the repo root, along with a `.dSYM` debug-symbols folder. These are build artifacts, not source — they'll be removed and root `.gitignore` rules added to prevent recurrence.
+- Filenames containing trailing spaces (e.g. `Diffie Hellman Algorithm .cpp`) will be cleaned up in a follow-up commit.
