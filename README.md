@@ -1,82 +1,71 @@
-# Cryptography Labs
+# Cryptography and Network Security Labs
 
-A collection of small cryptography exercises and lab implementations in Python and C++, covering classical ciphers, RSA key generation primitives, AES encryption modes, password-based key derivation, and a practical brute-force exercise on broken cryptography.
+This repository contains a set of practical cryptography exercises and lab implementations in Python and C++. The work covers RSA key generation and benchmarking, AES encryption modes, password-based key derivation, Diffie-Hellman concepts, and a brute-force exercise on a weak cryptographic design.
 
-## Contents
+## Project Structure
 
-| Path | Topic | Language |
-|---|---|---|
-| `aes_encryption_lab/` | AES-CBC, AES-GCM, file encryption, PBKDF2 key derivation, encrypted record storage | Python |
-| `key generation algorithm.py` | RSA-style prime pair generation (p, q) | Python |
-| `EulerTotient2.py` | Prime generation + Euler's totient function (naive and optimized) | Python |
-|
-| `XORencryption_lab.cpp` | Single-byte XOR encrypt/decrypt | C++ |
-| `cryptographic failure brute force .py` | Brute-forces a partially-known repeating-key XOR key against Base64 ciphertexts (OWASP/TryHackMe style exercise) | Python |
-| `EncryptionKeys.py` | Smoke test confirming PyCryptodome is installed | Python |
-| `Key Generation Algorithm .pdf` | Lab report for the RSA key generation exercise | PDF |
+- [RSA.py](RSA.py) — A small RSA implementation with key generation, encryption/decryption, multiple-key generation, benchmarking, and SVG plot output.
+- [tests/test_rsa_lab.py](tests/test_rsa_lab.py) — Basic regression tests for RSA round-trip encryption and multiple-key generation.
+- [aes_encryption_lab/](aes_encryption_lab/) — AES-CBC, AES-GCM, file encryption, PBKDF2, and member-storage labs.
+- [key generation algorithm.py](key%20generation%20algorithm.py) — A simple RSA-style prime generation exercise.
+- [EulerTotient2.py](EulerTotient2.py) — Prime generation and Euler totient calculations.
+- [XORencryption_lab.cpp](XORencryption_lab.cpp) — A minimal single-byte XOR cipher example.
+- [cryptographic failure brute force .py](cryptographic%20failure%20brute%20force%20.py) — A brute-force challenge based on a repeating-key XOR cipher.
+- [Diffie Hellman Algorithm .cpp](Diffie%20Hellman%20Algorithm%20.cpp) — A simple Diffie-Hellman implementation.
 
 ## Setup
 
-These labs use [PyCryptodome](https://pycryptodome.readthedocs.io/) and, for the AES member-storage lab, `python-dotenv` and `pytest`.
+Create and activate a virtual environment, then install the required packages:
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-pip install pycryptodome python-dotenv pytest
+pip install pycryptodome python-dotenv pytest matplotlib
 ```
 
-> Note: there is currently no `requirements.txt`. If you add one, it should pin at least `pycryptodome`, `python-dotenv`, and `pytest`.
+## Running the RSA Lab
 
-## AES Encryption Lab (`aes_encryption_lab/`)
+Run the RSA demonstration script:
 
-A progressive set of AES labs, each building on the last:
+```bash
+python3 RSA.py
+```
 
-- **Lab 3.1 — `lab3_1_cbc.py`**: AES-256-CBC with PKCS7 padding. Generates a fresh random IV per encryption, prepends it to the ciphertext, and base64-encodes the result.
-- **Lab 3.2 — `lab3_2_gcm.py`**: AES-256-GCM authenticated encryption. No padding needed; produces a 16-byte authentication tag so tampering is detected on decryption.
-- **Lab 3.3 — `lab3_3_file_enc.py`**: Streams file encryption/decryption in 64KB chunks using AES-GCM, storing the original filename as associated data (AAD) inside the encrypted file.
-- **Lab 3.4 — `lab3_4_pbkdf2.py`**: Derives a 256-bit AES key from a passphrase using PBKDF2-SHA256 (200,000 iterations) with a random salt, then encrypts with AES-GCM.
-- **Lab 3.5 — `lab3_5_member_storage.py`**: Encrypts/decrypts JSON member records using PBKDF2 + AES-GCM. The passphrase is read from the `MEMBER_PASSPHRASE` environment variable (via a `.env` file, never hardcoded).
+This generates RSA keys, performs a sample encryption/decryption round-trip, creates several key pairs, benchmarks key generation and operations, and saves a chart to [rsa_benchmark.svg](rsa_benchmark.svg).
 
-### Running the AES lab tests
+Run the RSA tests:
+
+```bash
+pytest -q tests/test_rsa_lab.py
+```
+
+## AES Encryption Lab
+
+The AES labs are organized under [aes_encryption_lab/](aes_encryption_lab/):
+
+- Lab 3.1: AES-CBC with PKCS7 padding
+- Lab 3.2: AES-GCM authenticated encryption
+- Lab 3.3: File encryption/decryption with AES-GCM
+- Lab 3.4: PBKDF2-based key derivation
+- Lab 3.5: Encrypted member record storage
+
+Run the AES test suite:
 
 ```bash
 cd aes_encryption_lab
 pytest
 ```
 
-For Lab 3.5, set a passphrase before running the module directly (the test suite sets this automatically via a fixture):
+For Lab 3.5, set a passphrase before running the module directly:
 
 ```bash
 export MEMBER_PASSPHRASE="your-test-passphrase"
 python -m src.lab3_5_member_storage
 ```
 
-## RSA Key Generation Primitives
+## Other Exercises
 
-- `key generation algorithm.py` and `EulerTotient2.py` generate two distinct primes `p` and `q` within a user-specified range — the first step of RSA key generation.
-- `EulerTotient2.py` additionally computes Euler's totient function φ(n), both naively (O(n)) and via an optimized prime-factorization approach.
-- `Key Generation Algorithm .pdf` is the accompanying write-up for this exercise.
-
-Run either script and follow the prompts:
-
-```bash
-python3 EulerTotient2.py
-```
-
-## XOR Cipher (`XORencryption_lab.cpp`)
-
-A minimal single-byte XOR cipher. Since XOR is its own inverse, the same function both encrypts and decrypts.
-
-```bash
-g++ -o xor_lab XORencryption_lab.cpp
-./xor_lab
-```
-
-## Cryptographic Failure Brute Force (`cryptographic failure brute force .py`)
-
-Given three Base64-encoded ciphertexts encrypted with a repeating-key XOR cipher where the key is known to start with `"KEY"` and have one unknown trailing character, this script brute-forces that final character by checking which candidate key decrypts all three ciphertexts to valid UTF-8.
-
-```bash
-python3 "cryptographic failure brute force .py"
-```
+- [XORencryption_lab.cpp](XORencryption_lab.cpp) demonstrates a simple XOR cipher.
+- [cryptographic failure brute force .py](cryptographic%20failure%20brute%20force%20.py) solves a repetitive-key XOR challenge.
+- [Diffie Hellman Algorithm .cpp](Diffie%20Hellman%20Algorithm%20.cpp) illustrates a basic Diffie-Hellman key exchange.
 
