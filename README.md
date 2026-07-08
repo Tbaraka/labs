@@ -85,4 +85,3 @@ python -m src.lab3_5_member_storage
 - **Diffie-Hellman** — [`Diffie Hellman Algorithm .cpp`](<Diffie Hellman Algorithm .cpp>) illustrates a basic key exchange.
 - **Insecure deserialization** — [`flag.py`](flag.py) shows how `pickle` can be abused for code execution.
 
-## Repo hygiene
