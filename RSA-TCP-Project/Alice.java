@@ -11,8 +11,8 @@ import java.security.SecureRandom;
  *  4. Decrypts the ciphertext with the private key d and prints the plaintext.
  *
  * Run order for the demo:
- *   1) Start Bob.java first      (it opens its server socket and waits for the public key)
- *   2) Start Alice.java second   (it generates keys, sends them to Bob, then waits for the ciphertext)
+ *   1) Start Bob.java first      (it opens its server socket and waits for the public key)usig java Bob 
+ *   2) Start Alice.java second   (it generates keys, sends them to Bob, then waits for the ciphertext)using java Alice 
  *   3) In Bob's console, type the message to encrypt and press Enter
  */
 public class Alice {
@@ -30,7 +30,7 @@ public class Alice {
         SecureRandom random = new SecureRandom();
 
         // ---- Step 1: Generate p and q using SecureRandom, with the required prime certainty ----
-        System.out.println("[Alice] Generating primes p and q (512 bits each)...");
+        System.out.println("[Alice] Generating primes p and q");
         BigInteger p = generatePrime(BIT_LENGTH, CERTAINTY, random);
         BigInteger q = generatePrime(BIT_LENGTH, CERTAINTY, random);
 
